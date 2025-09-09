@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TEMPAT JUAL BELI BARANG</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:Arial,sans-serif;background:#f8fafc;color:#333;}
+header{position:sticky;top:0;background:linear-gradient(135deg,#06b6d4,#3b82f6);color:white;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:bold;box-shadow:0 2px 6px rgba(0,0,0,0.2);z-index:10;}
+.header-left{display:flex;align-items:center;gap:10px;}
+.logo-cart{width:40px;height:40px;}
+.header-right{display:flex;gap:10px;align-items:center;}
+.saldo-box{background:white;color:#3b82f6;padding:5px 10px;border-radius:8px;font-weight:bold;display:flex;align-items:center;gap:5px;}
+.btn{padding:8px 14px;border:none;border-radius:8px;cursor:pointer;font-weight:bold;transition:0.3s;}
+.btn-jual{background:#10b981;color:white;}
+.btn-beli{background:#3b82f6;color:white;}
+.btn-keranjang{background:#f59e0b;color:white;}
+.btn-beli-item{background:#ef4444;color:white;margin-top:5px;padding:6px 10px;border-radius:6px;}
+main{padding:20px;max-width:1100px;margin:auto;}
+.form-box,.filter-box{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,0.1);margin-bottom:25px;}
+.form-box h2{margin-bottom:15px;color:#06b6d4;}
+.form-box label{display:block;margin:8px 0 5px;font-weight:bold;}
+.form-box input,.form-box textarea,.form-box select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;}
+.form-box button{margin-top:15px;padding:12px 20px;background:#06b6d4;border:none;color:white;font-weight:bold;border-radius:8px;cursor:pointer;transition:0.3s;}
+.form-box button:hover{background:#0891b2;}
+#produkList{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;}
+.card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,0.1);transition:0.3s;}
+.card:hover{transform:translateY(-5px);box-shadow:0 6px 16px rgba(0,0,0,0.2);}
+.card img{width:100%;height:180px;object-fit:cover;}
+.card-body{padding:15px;}
+.card-body h3{font-size:18px;margin-bottom:8px;color:#06b6d4;}
+.card-body p{margin:5px 0;font-size:14px;}
+.btn-wa,.btn-add{display:inline-block;margin-top:10px;padding:8px 12px;border-radius:6px;text-decoration:none;font-weight:bold;transition:0.3s;}
+.btn-wa{background:#25d366;color:white;}
+.btn-wa:hover{background:#1da851;}
+.btn-add{background:#f59e0b;color:white;}
+.btn-add:hover{background:#d97706;}
+#keranjangBox{position:absolute;top:60px;right:20px;width:400px;max-height:600px;background:white;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,0.2);overflow-y:auto;padding:15px;display:none;flex-direction:column;gap:10px;z-index:20;}
+#keranjangBox h3{margin-bottom:10px;color:#f59e0b;}
+.cart-item{display:flex;flex-direction:column;gap:5px;border-bottom:1px solid #ddd;padding-bottom:5px;}
+.cart-item .item-top{display:flex;align-items:flex-start;gap:10px;}
+.cart-item .item-bottom{display:flex;justify-content:flex-start;margin-top:5px;}
+.cart-item img{width:50px;height:50px;object-fit:cover;border-radius:6px;}
+.cart-item div{flex:1;}
+.cart-item input{padding:5px;border-radius:6px;border:1px solid #ccc;}
+.cart-item .kupon{width:60%;}
+.cart-item button{margin-left:auto;background:red;color:white;border:none;padding:4px 6px;border-radius:5px;cursor:pointer;}
+.total-box{margin-top:10px;padding-top:10px;border-top:2px solid #ccc;font-weight:bold;text-align:right;}
+#metodeBayar{margin-top:5px;padding:6px;border-radius:6px;border:1px solid #ccc;width:100%;}
+.btn-checkout{background:#3b82f6;color:white;padding:8px 12px;border-radius:6px;margin-top:10px;border:none;cursor:pointer;}
+
+/* Modal Top-up */
+#topupModal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);justify-content:center;align-items:center;z-index:50;}
+#topupModal div{background:white;padding:20px;border-radius:10px;width:320px;text-align:center;}
+#topupModal h3{margin-bottom:10px;}
+#topupModal input{width:80%;padding:8px;margin:10px 0;}
+#topupModal .topup-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  justify-items:center;
+  margin-top:10px;
+}
+#topupModal .topup-grid button{width:120px;}
+#topupModal > div > button{margin-top:10px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-left">
+    <svg xmlns="http://www.w3.org/2000/svg" class="logo-cart" viewBox="0 0 24 24" fill="#3b82f6"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zm0 2zm10-2c-1.1 0-1.99.9-1.99 2S15.9 22 17 22s2-.9 2-2-.9-2-2-2zm-9.83-4h11.55l1.76-8H6.21l-.04-.21-1.65-5H1v2h2l3.6 7.59-1.35 2.44C4.52 16.37 5.48 18 7 18h12v-2H7z"/></svg>
+    <h1>TEMPAT JUAL BELI BARANG</h1>
+  </div>
+  <div class="header-right">
+    <div class="saldo-box">
+      Saldo: Rp <span id="saldo">0</span>
+      <button class="btn" onclick="openTopupModal()">Top-up Saldo</button>
+    </div>
+    <button class="btn btn-jual" onclick="showJual()">Jual</button>
+    <button class="btn btn-beli" onclick="showBeli()">Beli</button>
+    <button class="btn btn-keranjang" onclick="toggleKeranjang()">Keranjang 🛒 (<span id="cartCount">0</span>)</button>
+  </div>
+</header>
+
+<div id="keranjangBox">
+  <h3>Keranjang</h3>
+  <button onclick="hapusSemuaKeranjang()" style="background:red;color:white;padding:6px 10px;border:none;border-radius:5px;margin-bottom:5px;cursor:pointer;">Hapus Semua</button>
+  <div id="cartItems"></div>
+  <div class="total-box">Total: <span id="totalHarga">Rp 0</span></div>
+  <select id="metodeBayar">
+    <option value="saldo">Saldo</option>
+    <option value="OVO">OVO</option>
+    <option value="DANA">DANA</option>
+  </select>
+  <button class="btn-checkout" onclick="checkoutKeranjang()">Bayar</button>
+</div>
+
+<!-- Modal Top-up -->
+<div id="topupModal">
+  <div>
+    <h3>Pilih Metode Top-up</h3>
+    <input type="number" id="topupNominal" placeholder="Nominal (Rp)">
+    <div class="topup-grid">
+      <button onclick="prosesTopup('OVO')">OVO</button>
+      <button onclick="prosesTopup('DANA')">DANA</button>
+      <button onclick="prosesTopup('Alfamart')">Alfamart</button>
+      <button onclick="prosesTopup('Indomaret')">Indomaret</button>
+      <button onclick="prosesTopup('BCA')">BCA</button>
+      <button onclick="prosesTopup('BRI')">BRI</button>
+      <button onclick="prosesTopup('DAFA MART')">DAFA MART</button>
+      <button onclick="prosesTopup('DAFA BANK')">DAFA BANK</button>
+    </div>
+    <button onclick="closeTopupModal()">Batal</button>
+  </div>
+</div>
+
+<main>
+<div class="form-box" id="jualBox">
+  <h2>Jual Barangmu</h2>
+  <form id="jualForm">
+    <label>Nama Barang</label>
+    <input type="text" id="nama" required>
+    <label>Harga</label>
+    <input type="number" id="harga" min="1" step="1" required>
+    <label>Kategori</label>
+    <select id="kategori">
+      <option value="Elektronik">Elektronik</option>
+      <option value="Pakaian">Pakaian</option>
+      <option value="Perabot">Perabot</option>
+      <option value="Lainnya">Lainnya</option>
+    </select>
+    <label>Deskripsi</label>
+    <textarea id="deskripsi"></textarea>
+    <label>Nomor WhatsApp</label>
+    <input type="text" id="wa" placeholder="08123xxxx" required>
+    <label>Foto</label>
+    <input type="file" id="foto" accept="image/*">
+    <button type="submit">Pasang Iklan</button>
+  </form>
+</div>
+
+<div id="beliBox" style="display:none;">
+  <div class="filter-box">
+    <input type="text" id="cari" placeholder="Cari barang...">
+    <select id="filterKategori">
+      <option value="">Semua Kategori</option>
+      <option value="Elektronik">Elektronik</option>
+      <option value="Pakaian">Pakaian</option>
+      <option value="Perabot">Perabot</option>
+      <option value="Lainnya">Lainnya</option>
+    </select>
+    <select id="filterHarga">
+      <option value="">Semua Harga</option>
+      <option value="0-50000">Di bawah Rp 50.000</option>
+      <option value="50000-100000">Rp 50.000 - Rp 100.000</option>
+      <option value="100000-999999999">Di atas Rp 100.000</option>
+    </select>
+    <button onclick="resetFilter()">Reset</button>
+  </div>
+  <div id="produkList"></div>
+</div>
+
+<!-- Backsound -->
+<audio id="backsound" src="URL_MP3_LAGU_NADHIF" autoplay loop></audio>
+<div id="backsoundControl" style="position:fixed;bottom:10px;left:10px;background:white;padding:5px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.2);">
+  <label>Volume: <input type="range" id="volumeControl" min="0" max="1" step="0.01" value="0.3"></label>
+  <button onclick="document.getElementById('backsound').pause()">Pause</button>
+  <button onclick="document.getElementById('backsound').play()">Play</button>
+</div>
+
+<script>
+// Variabel global
+const form=document.getElementById('jualForm');
+const produkList=document.getElementById('produkList');
+const cari=document.getElementById('cari');
+const filterKategori=document.getElementById('filterKategori');
+const filterHarga=document.getElementById('filterHarga');
+const cartItemsDiv=document.getElementById('cartItems');
+const totalHargaEl=document.getElementById('totalHarga');
+const cartCountEl=document.getElementById('cartCount');
+const saldoEl=document.getElementById('saldo');
+
+let produk=JSON.parse(localStorage.getItem('produk'))||[];
+let keranjang=[];
+let saldo=Number(localStorage.getItem('saldo'))||100000;
+saldoEl.textContent=saldo.toLocaleString("id-ID");
+
+// Fungsi jual barang
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const reader=new FileReader();
+  const file=document.getElementById('foto').files[0];
+  reader.onload=function(evt){
+    const item={
+      nama:document.getElementById('nama').value,
+      harga:Number(document.getElementById('harga').value),
+      kategori:document.getElementById('kategori').value,
+      deskripsi:document.getElementById('deskripsi').value,
+      wa:document.getElementById('wa').value.replace(/\D/g,''),
+      foto:evt.target.result
+    };
+    produk.push(item);
+    localStorage.setItem('produk',JSON.stringify(produk));
+    form.reset();
+    renderProduk();
+  };
+  if(file) reader.readAsDataURL(file);
+});
+
+// Fungsi format WA
+function formatWA(number){
+  let num=number.replace(/\D/g,'');
+  if(num.startsWith('0')) num='62'+num.slice(1);
+  if(num.length<9){ alert("Nomor WhatsApp tidak valid!"); return ''; }
+  return num;
+}
+
+// Render produk
+function renderProduk(){
+  produkList.innerHTML='';
+  const keyword=cari.value.toLowerCase();
+  const kategori=filterKategori.value;
+  const hargaFilter=filterHarga.value;
+  let hargaMin=0,hargaMax=Infinity;
+  if(hargaFilter){ const [min,max]=hargaFilter.split('-').map(Number); hargaMin=min; hargaMax=max; }
+  produk.filter(p=>(!keyword||p.nama.toLowerCase().includes(keyword))&&(!kategori||p.kategori===kategori)&&(p.harga>=hargaMin&&p.harga<=hargaMax))
+  .forEach((p,idx)=>{
+    const card=document.createElement('div'); card.className='card';
+    card.innerHTML=`<img src="${p.foto}" alt="${p.nama}"><div class="card-body"><h3>${p.nama}</h3><p><b>Rp ${p.harga.toLocaleString("id-ID")}</b></p><p>${p.kategori}</p><p>${p.deskripsi}</p><a class="btn-wa" href="https://wa.me/${formatWA(p.wa)}?text=${encodeURIComponent('apakah barangnya masih ada')}" target="_blank">Hubungi via WA</a><button class="btn-add" onclick="tambahKeranjang(${idx})">+ Keranjang</button><button class="btn btn-beli-item" onclick="tambahKeranjang(${idx}); toggleKeranjang();">Beli</button></div>`;
+    produkList.appendChild(card);
+  });
+}
+
+// Keranjang
+function tambahKeranjang(index){ keranjang.push({...produk[index], lokasi:"", diskon:false, kupon:""}); renderKeranjang(); }
+function renderKeranjang(){
+  cartItemsDiv.innerHTML='';
+  keranjang.forEach((item,i)=>{
+    let hargaAkhir=item.diskon?Math.round(item.harga*0.9):item.harga;
+    const div=document.createElement('div'); div.className='cart-item';
+    div.innerHTML=`<div class="item-top"><img src="${item.foto}" alt="${item.nama}"><div><p><b>${item.nama}</b></p><p>Rp ${hargaAkhir.toLocaleString("id-ID")}${item.diskon?' (Diskon 10%)':''}</p><input type="text" class="lokasi" placeholder="Lokasi pengiriman" value="${item.lokasi}"><a class="btn-wa" href="https://wa.me/${formatWA(item.wa)}?text=${encodeURIComponent('apakah barangnya masih ada')}" target="_blank">Hubungi via WA</a></div><button class="hapus">x</button></div><div class="item-bottom"><input type="text" class="kupon" placeholder="Kode diskon" value="${item.kupon||''}"></div>`;
+    cartItemsDiv.appendChild(div);
+    div.querySelector('.lokasi').addEventListener('input',e=>{keranjang[i].lokasi=e.target.value;});
+    const kuponInput=div.querySelector('.kupon');
+    kuponInput.addEventListener('input',e=>{
+      keranjang[i].kupon=e.target.value;
+      keranjang[i].diskon=e.target.value.trim().toLowerCase()==='rengga ganteng';
+      renderTotal();
+    });
+    div.querySelector('.hapus').addEventListener('click',()=>hapusKeranjang(i));
+  });
+  renderTotal();
+}
+function renderTotal(){ let total=0; keranjang.forEach(item=>{total+=item.diskon?Math.round(item.harga*0.9):item.harga;}); totalHargaEl.textContent="Rp "+total.toLocaleString("id-ID"); cartCountEl.textContent=keranjang.length; }
+function hapusKeranjang(i){ keranjang.splice(i,1); renderKeranjang(); }
+function hapusSemuaKeranjang(){ if(confirm("Apakah Anda yakin ingin menghapus semua barang di keranjang?")){ keranjang=[]; renderKeranjang(); } }
+function toggleKeranjang(){ const box=document.getElementById('keranjangBox'); box.style.display=box.style.display==='flex'?'none':'flex'; }
+function resetFilter(){ cari.value=''; filterKategori.value=''; filterHarga.value=''; renderProduk(); }
+function showJual(){ document.getElementById('jualBox').style.display='block'; document.getElementById('beliBox').style.display='none'; }
+function showBeli(){ document.getElementById('jualBox').style.display='none'; document.getElementById('beliBox').style.display='block'; renderProduk(); }
+
+// Checkout
+function checkoutKeranjang(){
+  let total=0;
+  keranjang.forEach(item=>{total += item.diskon?Math.round(item.harga*0.9):item.harga;});
+  const metode = document.getElementById('metodeBayar').value;
+  if(metode==='saldo'){
+    if(saldo >= total){
+      saldo -= total;
+      localStorage.setItem('saldo', saldo);
+      saldoEl.textContent=saldo.toLocaleString("id-ID");
+      alert("Pembelian berhasil! Saldo terpotong Rp "+total.toLocaleString("id-ID"));
+      keranjang=[];
+      renderKeranjang();
+    } else { alert("Saldo tidak cukup!"); }
+  } else if(metode==='OVO' || metode==='DANA'){
+    alert(`Silakan transfer Rp ${total.toLocaleString("id-ID")} menggunakan ${metode} ke nomor yang tersedia. Setelah transfer, klik OK.`);
+    keranjang=[];
+    renderKeranjang();
+  }
+}
+
+// Modal Top-up
+function openTopupModal(){ document.getElementById('topupModal').style.display='flex'; }
+function closeTopupModal(){ document.getElementById('topupModal').style.display='none'; }
+function prosesTopup(metode){
+  let nominal = Number(document.getElementById('topupNominal').value);
+  if(isNaN(nominal) || nominal <= 0){ alert("Nominal tidak valid!"); return; }
+  let instruksi = "";
+  switch(metode){
+    case "OVO": instruksi=`Transfer Rp ${nominal.toLocaleString("id-ID")} ke OVO 0812xxxxxxxx`; break;
+    case "DANA": instruksi=`Transfer Rp ${nominal.toLocaleString("id-ID")} ke DANA 0812xxxxxxxx`; break;
+    case "Alfamart": instruksi=`Bayar Rp ${nominal.toLocaleString("id-ID")} di Alfamart terdekat`; break;
+    case "Indomaret": instruksi=`Bayar Rp ${nominal.toLocaleString("id-ID")} di Indomaret terdekat`; break;
+    case "BCA": instruksi=`Transfer Rp ${nominal.toLocaleString("id-ID")} ke rekening BCA 123xxxx`; break;
+    case "BRI": instruksi=`Transfer Rp ${nominal.toLocaleString("id-ID")} ke rekening BRI 456xxxx`; break;
+    case "DAFA MART": instruksi=`Bayar Rp ${nominal.toLocaleString("id-ID")} di DAFA MART`; break;
+    case "DAFA BANK": instruksi=`Transfer Rp ${nominal.toLocaleString("id-ID")} ke rekening DAFA BANK 789xxxx`; break;
+  }
+  alert(instruksi + "\nSetelah transfer/bayar, klik OK untuk menambahkan saldo.");
+  saldo += nominal;
+  localStorage.setItem('saldo', saldo);
+  saldoEl.textContent = saldo.toLocaleString("id-ID");
+  closeTopupModal();
+  alert("Saldo berhasil ditambahkan!");
+}
+
+cari?.addEventListener('input',renderProduk);
+filterKategori?.addEventListener('change',renderProduk);
+filterHarga?.addEventListener('change',renderProduk);
+renderProduk();
+
+// Backsound kontrol
+const audio = document.getElementById('backsound');
+const volumeControl = document.getElementById('volumeControl');
+audio.volume = 0.3;
+volumeControl.addEventListener('input', e => { audio.volume = e.target.value; });
+</script>
+</body>
+</html>
